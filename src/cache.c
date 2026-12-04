@@ -50,7 +50,7 @@ cfg_status_t cfg_cache_entry_add(cfg_t *st, cfg_entry_t *entry)
 
 	/* if the size is more than 1, move all the entries by one position. */
 	if (st->cache_size > 1)
-		memcpy((void *)(st->cache + 1), (void *)st->cache, (st->cache_size - 1) * sizeof(cfg_entry_t *));
+		memmove((void *)(st->cache + 1), (void *)st->cache, (st->cache_size - 1) * sizeof(cfg_entry_t *));
 	/* write the new entry at the first position. */
 	st->cache[0] = entry;
 	CFG_SET_RETURN_STATUS(st, CFG_STATUS_OK);
@@ -74,7 +74,7 @@ void cfg_cache_entry_delete(cfg_t *st, cfg_entry_t *entry)
 		if (st->cache[i] != entry)
 			continue;
 		if (i < st->cache_size - 1)
-			memcpy((void *)(st->cache + i), (void *)(st->cache + i + 1), (st->cache_size - i - 1) * sizeof(cfg_entry_t *));
+			memmove((void *)(st->cache + i), (void *)(st->cache + i + 1), (st->cache_size - i - 1) * sizeof(cfg_entry_t *));
 		st->cache[st->cache_size - 1] = NULL;
 		return;
 	}

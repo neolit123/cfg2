@@ -288,7 +288,7 @@ cfg_status_t cfg_entry_delete(cfg_t *st, cfg_entry_t *entry)
 
 	idx = entry - &section->entry[0];
 	if (idx < section->nentries - 1)
-		memcpy((void *)&section->entry[idx], (void *)&section->entry[idx + 1], (section->nentries - idx - 1) * sizeof(cfg_entry_t));
+		memmove((void *)&section->entry[idx], (void *)&section->entry[idx + 1], (section->nentries - idx - 1) * sizeof(cfg_entry_t));
 
 	section->nentries--;
 	if (section->nentries) {
@@ -326,7 +326,7 @@ cfg_status_t cfg_section_delete(cfg_t *st, const cfg_char *section)
 
 	idx = section_ptr - &st->section[0];
 	if (idx < st->nsections - 1)
-		memcpy((void *)&st->section[idx], (void *)&st->section[idx + 1], (st->nsections - idx - 1) * sizeof(cfg_section_t));
+		memmove((void *)&st->section[idx], (void *)&st->section[idx + 1], (st->nsections - idx - 1) * sizeof(cfg_section_t));
 	st->nsections--;
 	st->section = (cfg_section_t *)realloc(st->section, st->nsections * sizeof(cfg_section_t));
 	if (!st->section)
