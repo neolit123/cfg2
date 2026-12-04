@@ -169,7 +169,7 @@ cfg_entry_t *cfg_entry_add(cfg_t *st, const cfg_char *section, const cfg_char *k
 	}
 
 	/* add entry to an existing section */
-	section_ptr->entry = (cfg_entry_t *)realloc(section_ptr->entry, (section_ptr->nentries + 1) * sizeof(cfg_section_t));
+	section_ptr->entry = (cfg_entry_t *)realloc(section_ptr->entry, (section_ptr->nentries + 1) * sizeof(cfg_entry_t));
 	if (!section_ptr->entry) {
 		CFG_SET_STATUS(st, CFG_ERROR_ALLOC);
 		return NULL;
