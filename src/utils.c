@@ -86,74 +86,49 @@ cfg_double cfg_value_to_double(const cfg_char *value)
 cfg_char *cfg_bool_to_value(cfg_bool number)
 {
 	static const char *format = "%u";
-	cfg_char *buf;
-	int sz;
+	char tmp[32]; /* large enough for any value of the type */
 
 	if (number != CFG_FALSE)
 		number = CFG_TRUE;
-	sz = sprintf(NULL, format, number);
-	if (sz < 0)
-		return NULL;
-	buf = (cfg_char *)malloc(sz + 1);
-	sprintf(buf, format, number);
-	return buf;
+	sprintf(tmp, format, number);
+	return cfg_strdup(tmp);
 }
 
 /* number -> string conversations */
 cfg_char *cfg_int_to_value(cfg_int number)
 {
 	static const char *format = "%li";
-	cfg_char *buf;
-	int sz;
+	char tmp[32]; /* large enough for any value of the type */
 
-	sz = sprintf(NULL, format, number);
-	if (sz < 0)
-		return NULL;
-	buf = (cfg_char *)malloc(sz + 1);
-	sprintf(buf, format, number);
-	return buf;
+	sprintf(tmp, format, (long)number);
+	return cfg_strdup(tmp);
 }
 
 cfg_char *cfg_long_to_value(cfg_long number)
 {
 	static const char *format = "%lli";
-	cfg_char *buf;
-	int sz;
+	char tmp[32]; /* large enough for any value of the type */
 
-	sz = sprintf(NULL, format, number);
-	if (sz < 0)
-		return NULL;
-	buf = (cfg_char *)malloc(sz + 1);
-	sprintf(buf, format, number);
-	return buf;
+	sprintf(tmp, format, (long long)number);
+	return cfg_strdup(tmp);
 }
 
 cfg_char *cfg_float_to_value(cfg_float number)
 {
 	static const char *format = "%f";
-	int sz;
-	cfg_char *buf;
+	char tmp[512]; /* large enough for any value of the type */
 
-	sz = sprintf(NULL, format, number);
-	if (sz < 0)
-		return NULL;
-	buf = (cfg_char *)malloc(sz + 1);
-	sprintf(buf, format, number);
-	return buf;
+	sprintf(tmp, format, number);
+	return cfg_strdup(tmp);
 }
 
 cfg_char *cfg_double_to_value(cfg_double number)
 {
 	static const char *format = "%lf";
-	int sz;
-	cfg_char *buf;
+	char tmp[512]; /* large enough for any value of the type */
 
-	sz = sprintf(NULL, format, number);
-	if (sz < 0)
-		return NULL;
-	buf = (cfg_char *)malloc(sz + 1);
-	sprintf(buf, format, number);
-	return buf;
+	sprintf(tmp, format, number);
+	return cfg_strdup(tmp);
 }
 
 /* the lookup table acts both as a toupper() converter and as a shifter of any
