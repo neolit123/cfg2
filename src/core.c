@@ -183,6 +183,7 @@ static void cfg_raw_buffer_convert(cfg_t *st, cfg_char *buf, cfg_uint32 buf_sz, 
 	static const cfg_char *fname = "[cfg2] cfg_raw_buffer_convert()";
 	cfg_uint32 line = 0, allocated, *entry_ptr, tmp_sz;
 	cfg_char *src, *dest, last_char = 0;
+	cfg_char *buf_end = buf + buf_sz;
 	cfg_bool escape = CFG_FALSE;
 	cfg_bool quote = CFG_FALSE;
 	cfg_bool line_eq_sign = CFG_FALSE;
@@ -196,7 +197,7 @@ static void cfg_raw_buffer_convert(cfg_t *st, cfg_char *buf, cfg_uint32 buf_sz, 
 	entry_ptr[0] = 0;
 	*sections = 1;
 
-	for (src = dest = buf; src < buf + buf_sz; src++) {
+	for (src = dest = buf; src < buf_end; src++) {
 		/* convert separators to spaces, if found */
 		if (*src == st->separator_section || *src == st->separator_key_value) {
 			*src = ' ';
@@ -213,7 +214,7 @@ static void cfg_raw_buffer_convert(cfg_t *st, cfg_char *buf, cfg_uint32 buf_sz, 
 			if (!multiline)
 				line_eq_sign = CFG_FALSE;
 			/* skip empty lines */
-			while (*src == '\n' || *src == ' ' || *src == '\t') {
+			while (src < buf_end && (*src == '\n' || *src == ' ' || *src == '\t')) {
 				if (*src == '\n') {
 					line++;
 					line_eq_sign = CFG_FALSE;
@@ -221,13 +222,16 @@ static void cfg_raw_buffer_convert(cfg_t *st, cfg_char *buf, cfg_uint32 buf_sz, 
 				src++;
 			}
 			/* skip comment lines */
-			while (*src == st->comment_char1 || *src == st->comment_char2) {
+			while (src < buf_end && (*src == st->comment_char1 || *src == st->comment_char2)) {
 				line++;
 				line_eq_sign = CFG_FALSE;
-				while (*src != '\n')
+				while (src < buf_end && *src != '\n')
 					src++;
 				src++;
 			}
+			/* nothing left to parse after the skipped lines */
+			if (src >= buf_end)
+				break;
 		}
 
 		last_char = *src;
@@ -325,16 +329,17 @@ cfg_status_t cfg_buffer_parse(cfg_t *st, cfg_char *buf, cfg_uint32 sz, cfg_bool 
 
 	CFG_CHECK_ST_RETURN(st, "cfg_buffer_parse", CFG_ERROR_NULL_PTR);
 
-	/* set buffer */
-	if (copy) {
-		newbuf = (cfg_char *)malloc(sz + 1);
-		if (!newbuf)
-			CFG_SET_RETURN_STATUS(st, CFG_ERROR_ALLOC);
-		memcpy(newbuf, buf, sz);
-		newbuf[sz] = '\0';
-	} else {
-		newbuf = buf;
-	}
+	/* set buffer. the parser needs a terminating newline and a NUL byte after
+	 * the data, so always work on a private copy with 2 extra bytes; the final
+	 * newline makes sure that the last entry is terminated as well. */
+	(void)copy;
+	newbuf = (cfg_char *)malloc(sz + 2);
+	if (!newbuf)
+		CFG_SET_RETURN_STATUS(st, CFG_ERROR_ALLOC);
+	memcpy(newbuf, buf, sz);
+	newbuf[sz] = '\n';
+	newbuf[sz + 1] = '\0';
+	sz++;
 
 	/* clear old keys */
 	ret = cfg_clear(st);
@@ -344,9 +349,7 @@ cfg_status_t cfg_buffer_parse(cfg_t *st, cfg_char *buf, cfg_uint32 sz, cfg_bool 
 	cfg_raw_buffer_convert(st, newbuf, sz, &sections, &entries);
 	cfg_raw_buffer_parse(st, newbuf, sz, sections, &entries);
 	free(entries);
-
-	if (copy)
-		free(newbuf);
+	free(newbuf);
 	CFG_SET_RETURN_STATUS(st, ret);
 }
 
